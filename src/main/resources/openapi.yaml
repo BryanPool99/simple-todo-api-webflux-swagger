@@ -1,0 +1,219 @@
+openapi: 3.0.4
+info:
+  title: Todo List Api Reactivo
+  description: |-
+    Api rest reactivo usando enfoque First Desing
+  version: 1.0.12
+servers:
+  - url: http://localhost:8080/api/v1/
+tags:
+  - name: Todo
+    description: Entidad Todo
+paths:
+  /todo:
+    get:
+      tags:
+        - Todo
+      summary: Listar las tareas
+      description: Se listan las tareas usando un solo endpoint
+      operationId: retrieveTodo
+      parameters:
+        - name: filter
+          in: query
+          description: Filtros para la consulta
+          required: false
+          schema:
+            type: string
+            example: "code1:value1,code2:value2"
+        - name: sort
+          in: query
+          description: Ordenar los resultados por el campo `nombre` en orden descendente.
+          required: false
+          schema:
+            type: string
+            example: "nombre,desc"
+        - name: limit
+          in: query
+          description: Número máximo de productos a devolver.
+          required: false
+          schema:
+            type: integer
+            example: 15
+        - name: offset
+          in: query
+          description: Desplazamiento de la página (para paginación)
+          required: false
+          schema:
+            type: integer
+            example: 0
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoResponse'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      tags:
+        - Todo
+      summary: Crear una nueva tarea
+      description: Endpoint para crear una nueva tarea
+      operationId: createTodo
+      requestBody:
+        description: Create a new pet in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoRequest'
+        required: true
+      responses:
+        '201':
+          description: Creacion exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /todo/{todoId}:
+    patch:
+      tags:
+        - Todo
+      summary: Actualizacion de una tarea determinada
+      description: Endpoint para actualizar una tarea en especifico
+      operationId: updateTodo
+      parameters:
+        - name: todoId
+          in: path
+          description: Todo Id
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        description: Create a new pet in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoRequest'
+        required: true
+      responses:
+        '200':
+          description: Actualizacion exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      tags:
+        - Todo
+      summary: Eliminacion de una tarea determinada
+      description: Endpoint para eliminar una tarea en especifico
+      operationId: deleteTodo
+      parameters:
+        - name: todoId
+          in: path
+          description: Todo Id
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '204':
+          description: Eliminacion exitosa
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        task:
+          type: string
+          example: 'Comprar café en grano'
+        is_completed:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-01-20T12:05:49Z"
+    TodoResponse:
+      type: object
+      properties:
+        result:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Todo'
+        metadata:
+          $ref: '#/components/schemas/MetadataResponse'
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-01-20T12:15:00Z"
+    TodoRequest:
+      type: object
+      properties:
+        task:
+          type: string
+          example: 'Finalizar el informe mensual'
+        is_completed:
+          type: boolean
+          example: false
+    MetadataResponse:
+      type: object
+      properties:
+        limit:
+          description: Limit
+          type : integer
+          format: int64
+          example: 25
+        offset:
+          description: Offset
+          type : integer
+          format: int64
+          example: 0
+        totalElements:
+          description: Total elements
+          type : integer
+          format: int64
+          example: 10
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
