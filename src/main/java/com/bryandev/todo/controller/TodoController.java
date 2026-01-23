@@ -33,12 +33,13 @@ public class TodoController implements TodoApi {
 
     @Override
     public Mono<ResponseEntity<TodoResponse>> retrieveTodo(String filter, String sort, Integer limit, Integer offset, ServerWebExchange exchange) {
-        return TodoApi.super.retrieveTodo(filter, sort, limit, offset, exchange);
+        return todoService.getTodos(filter, sort, limit, offset)
+                .map(ResponseEntity::ok);
     }
 
     @Override
     public Mono<ResponseEntity<Todo>> updateTodo(Integer todoId, Mono<TodoRequest> todoRequest, ServerWebExchange exchange) {
-        return todoRequest.flatMap(updateRequest -> todoService.updateTodo(todoId,updateRequest))
+        return todoRequest.flatMap(updateRequest -> todoService.updateTodo(todoId, updateRequest))
                 .map(todo -> ResponseEntity.status(HttpStatus.OK).body(todo));
     }
 }

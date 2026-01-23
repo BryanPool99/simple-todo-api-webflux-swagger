@@ -7,6 +7,9 @@ import com.bryandev.todo.model.TodoResponse;
 import com.bryandev.todo.model.entities.TodoEntity;
 import com.bryandev.todo.repository.TodoRepository;
 import com.bryandev.todo.service.TodoService;
+import com.bryandev.todo.strategic.todo.TodoStrategyFactory;
+import com.bryandev.todo.util.Util;
+import com.bryandev.todo.util.enums.TodoFilterEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,6 +17,7 @@ import org.springframework.transaction.reactive.TransactionalOperator;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -24,11 +28,19 @@ public class TodoServiceImpl implements TodoService {
     private final TodoRepository todoRepository;
     private final TodoMapper todoMapper;
 
+    private final TodoStrategyFactory todoStrategyFactory;
+
     private final TransactionalOperator transactionalOperator;
 
     @Override
     public Mono<TodoResponse> getTodos(String filter, String sort, Integer limit, Integer offset) {
-        return null;
+        log.info("Inicio del método getTodos con parametro:{}", filter);
+        Map<String, String> values = Util.parseStringToMap(filter);
+        String retrieveType = values.get(TodoFilterEnum.TODO_RETRIVE_TYPE.getCode());
+        return todoStrategyFactory.getStrategy(retrieveType)
+                .retrieveTodo(values,limit,offset,sort)
+                .doOnError(error -> log.error("Error in getTodos: {}", error.getMessage()))
+                .doOnSuccess(value -> log.info("End of getTodos"));
     }
 
     @Override

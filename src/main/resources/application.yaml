@@ -6,6 +6,9 @@ spring:
     url: r2dbc:postgresql://localhost:5433/postgres
     username: bpao
     password: root
+    #AGREGAR ESTO CUANDO SE USE UN ESQUEMA DIFERENTE AL PUBLIC
+    properties:
+      schema: swagger
     # Configuración del Pool de conexiones (R2DBC-Pool)
     pool:
       initial-size: 5

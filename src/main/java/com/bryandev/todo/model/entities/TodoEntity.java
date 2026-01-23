@@ -1,5 +1,6 @@
 package com.bryandev.todo.model.entities;
 
+import com.bryandev.todo.util.constants.Constants;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
@@ -7,7 +8,7 @@ import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.LocalDateTime;
 
-@Table(name = "todos",schema = "swagger")
+@Table(name = Constants.TABLE_TODO, schema = Constants.SCHEMA_TODO)
 @Getter
 @Setter
 @AllArgsConstructor
